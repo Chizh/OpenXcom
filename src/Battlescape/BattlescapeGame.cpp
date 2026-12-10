@@ -22,6 +22,8 @@
 #include "Map.h"
 #include "Camera.h"
 #include "NextTurnState.h"
+#include "../Menu/NetSession.h"
+#include "../Menu/NetWaitState.h"
 #include "BattleState.h"
 #include "UnitTurnBState.h"
 #include "UnitWalkBState.h"
@@ -523,7 +525,21 @@ void BattlescapeGame::endTurn()
 	if ((_save->getSide() != FACTION_NEUTRAL || battleComplete)
 		&& _endTurnRequested)
 	{
-		_parentState->getGame()->pushState(new NextTurnState(_save, _parentState));
+		NetSession &session = NetSession::get();
+		if (_save->isHotseat() && session.isActive())
+		{
+			// online: the battle goes to the other player, whose turn it is now;
+			// a finished battle goes too, so both players see the result
+			session.sendTurn(_parentState->getGame());
+			if (battleComplete)
+				_parentState->getGame()->pushState(new NextTurnState(_save, _parentState));
+			else
+				_parentState->getGame()->pushState(new NetWaitState(NetWaitState::WAIT_TURN));
+		}
+		else
+		{
+			_parentState->getGame()->pushState(new NextTurnState(_save, _parentState));
+		}
 	}
 	_endTurnRequested = false;
 }

@@ -17,6 +17,7 @@
  * along with OpenXcom.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "NewBattleState.h"
+#include "NetLobbyState.h"
 #include <cmath>
 #include <fstream>
 #include <algorithm>
@@ -26,7 +27,6 @@
 #include "../Mod/RuleItem.h"
 #include "../Engine/LocalizedText.h"
 #include "../Interface/TextButton.h"
-#include "../Interface/ToggleTextButton.h"
 #include "../Mod/RulePointBuy.h"
 #include "../Mod/Armor.h"
 #include "../Savegame/Vehicle.h"
@@ -65,7 +65,7 @@ namespace OpenXcom
  * Initializes all the elements in the New Battle window.
  * @param game Pointer to the core game.
  */
-NewBattleState::NewBattleState() : _craft(0), _pointBuy(false), _pointBuyBudget(0)
+NewBattleState::NewBattleState() : _players(0), _craft(0), _pointBuy(false), _pointBuyBudget(0)
 {
 	_pointBuyBudget = _game->getMod()->getPointBuy()->getDefaultBudget();
 
@@ -106,7 +106,7 @@ NewBattleState::NewBattleState() : _craft(0), _pointBuy(false), _pointBuyBudget(
 	_btnOk = new TextButton(74, 16, 8, 176);
 	_btnCancel = new TextButton(74, 16, 84, 176);
 	_btnRandom = new TextButton(74, 16, 160, 176);
-	_btnHotseat = new ToggleTextButton(76, 16, 236, 176);
+	_btnPlayers = new TextButton(76, 16, 236, 176);
 
 	// Set palette
 	setInterface("newBattleMenu");
@@ -135,7 +135,7 @@ NewBattleState::NewBattleState() : _craft(0), _pointBuy(false), _pointBuyBudget(
 	add(_btnOk, "button2", "newBattleMenu");
 	add(_btnCancel, "button2", "newBattleMenu");
 	add(_btnRandom, "button2", "newBattleMenu");
-	add(_btnHotseat, "button2", "newBattleMenu");
+	add(_btnPlayers, "button2", "newBattleMenu");
 
 	add(_cbxTerrain, "button1", "newBattleMenu");
 	add(_cbxAlienRace, "button1", "newBattleMenu");
@@ -227,7 +227,8 @@ NewBattleState::NewBattleState() : _craft(0), _pointBuy(false), _pointBuyBudget(
 
 	_btnRandom->setText(tr("STR_RANDOMIZE"));
 
-	_btnHotseat->setText(tr("STR_HOTSEAT"));
+	updatePlayersButton();
+	_btnPlayers->onMouseClick((ActionHandler)&NewBattleState::btnPlayersClick);
 	_btnRandom->onMouseClick((ActionHandler)&NewBattleState::btnRandomClick);
 
 	_btnOk->setText(tr("STR_OK"));
@@ -288,7 +289,8 @@ void NewBattleState::load(const std::string &filename)
 			_cbxAlienRace->setSelected(std::min(doc["alienRace"].as<size_t>(0), _alienRaces.size() - 1));
 			_cbxDifficulty->setSelected(doc["difficulty"].as<size_t>(0));
 			_slrAlienTech->setValue(doc["alienTech"].as<size_t>(0));
-			_btnHotseat->setPressed(doc["hotseat"].as<bool>(false));
+			_players = doc["players"].as<int>(doc["hotseat"].as<bool>(false) ? 1 : 0) % 3;
+			updatePlayersButton();
 
 			if (doc["base"])
 			{
@@ -376,7 +378,8 @@ void NewBattleState::save(const std::string &filename)
 	node["alienRace"] = _cbxAlienRace->getSelected();
 	node["difficulty"] = _cbxDifficulty->getSelected();
 	node["alienTech"] = _slrAlienTech->getValue();
-	node["hotseat"] = _btnHotseat->getPressed();
+	node["hotseat"] = _players > 0;
+	node["players"] = _players;
 	node["base"] = _game->getSavedGame()->getBases()->front()->save();
 	out << node;
 
@@ -484,15 +487,44 @@ void NewBattleState::btnOkClick(Action *)
 
 	// two players each assemble an army from a points budget, except in base
 	// defense, where X-COM fights with the whole base
-	_pointBuy = _btnHotseat->getPressed() &&
+	_pointBuy = _players > 0 &&
 		_missionTypes[_cbxMission->getSelected()] != "STR_BASE_DEFENSE" &&
 		!_game->getMod()->getPointBuy()->getBudgets().empty();
+	if (_players == 2)
+	{
+		// online battles are always point-buy: the two armies come from two computers
+		if (!_pointBuy)
+		{
+			return;
+		}
+		_game->pushState(new NetLobbyState(this));
+		return;
+	}
 	if (_pointBuy)
 	{
 		_game->pushState(new ArmyBuilderState(this, 0));
 		return;
 	}
 	startBattle();
+}
+
+/**
+ * Shows the player mode on its button.
+ */
+void NewBattleState::updatePlayersButton()
+{
+	const char *labels[] = { "STR_ONE_PLAYER", "STR_HOTSEAT", "STR_NETWORK_PLAY" };
+	_btnPlayers->setText(tr(labels[_players]));
+}
+
+/**
+ * Switches between one player, two players on this computer and online play.
+ * @param action Pointer to an action.
+ */
+void NewBattleState::btnPlayersClick(Action *)
+{
+	_players = (_players + 1) % 3;
+	updatePlayersButton();
 }
 
 /**
@@ -551,7 +583,7 @@ void NewBattleState::startBattle()
 	_game->getSavedGame()->setBattleGame(bgame);
 	bgame->setMissionType(_missionTypes[_cbxMission->getSelected()]);
 	// two players on one computer: the second one controls the aliens
-	bgame->setHotseat(_btnHotseat->getPressed());
+	bgame->setHotseat(_players > 0);
 	BattlescapeGenerator bgen = BattlescapeGenerator(_game);
 	Base *base = 0;
 

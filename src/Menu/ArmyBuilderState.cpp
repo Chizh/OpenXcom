@@ -21,6 +21,8 @@
 #include "NewBattleState.h"
 #include "PointBuySquadState.h"
 #include "PointBuyForceState.h"
+#include "NetSession.h"
+#include "NetWaitState.h"
 #include "../Engine/Game.h"
 #include "../Engine/Action.h"
 #include "../Engine/LocalizedText.h"
@@ -449,8 +451,25 @@ void ArmyBuilderState::btnOkClick(Action *)
 	}
 
 	NewBattleState *parent = _parent;
+	NetSession &session = NetSession::get();
 	_game->popState();
-	if (_side == 0)
+	if (session.isActive())
+	{
+		// online: the other player buys his army on his own computer
+		if (_side == 0)
+		{
+			std::ostringstream setup;
+			setup << "budget: " << parent->getPointBuyBudget() << "\n";
+			session.send(NetSession::SETUP, setup.str());
+			_game->pushState(new NetWaitState(NetWaitState::WAIT_ARMY, parent));
+		}
+		else
+		{
+			session.send(NetSession::ARMY, NetSession::encodeAliens(getArmy().aliens));
+			_game->pushState(new NetWaitState(NetWaitState::WAIT_TURN, parent));
+		}
+	}
+	else if (_side == 0)
 	{
 		_game->pushState(new ArmyBuilderState(parent, 1));
 	}
@@ -482,6 +501,12 @@ void ArmyBuilderState::btnSquadClick(Action *)
  */
 void ArmyBuilderState::btnCancelClick(Action *)
 {
+	NetSession &session = NetSession::get();
+	if (session.isActive())
+	{
+		session.send(NetSession::ABORT, "");
+		session.close();
+	}
 	_game->popState();
 }
 

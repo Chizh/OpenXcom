@@ -26,7 +26,6 @@ namespace OpenXcom
 {
 
 class TextButton;
-class ToggleTextButton;
 class Window;
 class Text;
 class ComboBox;
@@ -49,7 +48,11 @@ private:
 	ComboBox *_cbxMission, *_cbxCraft, *_cbxTerrain, *_cbxDifficulty, *_cbxAlienRace;
 	Slider *_slrDarkness, *_slrAlienTech, *_slrDepth;
 	TextButton *_btnOk, *_btnCancel, *_btnEquip, *_btnRandom;
-	ToggleTextButton *_btnHotseat;
+	TextButton *_btnPlayers;
+	/// 0 = one player against the AI, 1 = two players on this computer, 2 = online.
+	int _players;
+	/// Shows the player mode on its button.
+	void updatePlayersButton();
 	std::vector<std::string> _missionTypes, _terrainTypes, _alienRaces, _crafts;
 	Craft *_craft;
 	bool _pointBuy;
@@ -86,6 +89,8 @@ public:
 	void btnCancelClick(Action *action);
 	/// Handler for clicking the Randomize button.
 	void btnRandomClick(Action *action);
+	/// Handler for clicking the player mode button.
+	void btnPlayersClick(Action *action);
 	/// Handler for clicking the Equip Craft button.
 	void btnEquipClick(Action *action);
 	/// Handler for changing the Mission combobox.

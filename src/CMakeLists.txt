@@ -113,6 +113,7 @@ set ( engine_src
   Engine/Game.cpp
   Engine/InteractiveSurface.cpp
   Engine/Language.cpp
+  Engine/NetClient.cpp
   Engine/LanguagePlurality.cpp
   Engine/LocalizedText.cpp
   Engine/ModInfo.cpp
@@ -212,6 +213,9 @@ set ( menu_src
   Menu/LoadGameState.cpp
   Menu/MainMenuState.cpp
   Menu/ArmyBuilderState.cpp
+  Menu/NetLobbyState.cpp
+  Menu/NetSession.cpp
+  Menu/NetWaitState.cpp
   Menu/PointBuyAlienState.cpp
   Menu/PointBuyForceState.cpp
   Menu/PointBuySoldierState.cpp
@@ -499,6 +503,10 @@ if (${CMAKE_SYSTEM_NAME} MATCHES FreeBSD OR ${CMAKE_SYSTEM_NAME} MATCHES NetBSD 
   set ( system_libs -lexecinfo )
 endif ()
 
+# online battles talk to the server over sockets
+if ( WIN32 )
+  target_link_libraries ( openxcom ws2_32 )
+endif ()
 target_link_libraries ( openxcom ${system_libs} ${SDLIMAGE_LIBRARY} ${SDLMIXER_LIBRARY} ${SDLGFX_LIBRARY} ${SDL_LIBRARY} ${OPENGL_LIBRARIES} ${EXTRA_XCOM_LIBS} debug ${YAMLCPP_LIBRARY_DEBUG} optimized ${YAMLCPP_LIBRARY} )
 
 # Pack libraries into bundle and link executable appropriately

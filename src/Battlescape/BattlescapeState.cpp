@@ -23,6 +23,7 @@
 #include "Map.h"
 #include "Camera.h"
 #include "BattlescapeState.h"
+#include "../Menu/NetSession.h"
 #include "AbortMissionState.h"
 #include "TileEngine.h"
 #include "ActionMenuState.h"
@@ -2020,6 +2021,11 @@ void BattlescapeState::finishBattle(bool abort, int inExitArea)
 	if (_save->getAmbientSound() != -1)
 	{
 		_game->getMod()->getSoundByDepth(0, _save->getAmbientSound())->stopLoop();
+	}
+	if (_save->isHotseat() && abort && NetSession::get().isActive())
+	{
+		// online: the other player is told he won
+		NetSession::get().send(NetSession::ABORT, "");
 	}
 	if (_save->isHotseat())
 	{

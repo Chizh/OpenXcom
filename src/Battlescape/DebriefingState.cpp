@@ -56,6 +56,7 @@
 #include <sstream>
 #include "../Menu/ErrorMessageState.h"
 #include "../Menu/MainMenuState.h"
+#include "../Menu/NetSession.h"
 #include "../Interface/Cursor.h"
 #include "../Engine/Options.h"
 #include "../Basescape/ManageAlienContainmentState.h"
@@ -682,6 +683,8 @@ void DebriefingState::btnStatsClick(Action *)
  */
 void DebriefingState::btnOkClick(Action *)
 {
+	// an online battle is over for this player
+	NetSession::get().close();
 	_game->popState();
 	if (_game->getSavedGame()->getMonthsPassed() == -1)
 	{
