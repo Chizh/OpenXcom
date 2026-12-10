@@ -27,6 +27,10 @@
 #include "../Engine/LocalizedText.h"
 #include "../Interface/TextButton.h"
 #include "../Interface/ToggleTextButton.h"
+#include "../Mod/RulePointBuy.h"
+#include "../Mod/Armor.h"
+#include "../Savegame/Vehicle.h"
+#include "../Savegame/Soldier.h"
 #include "../Interface/Window.h"
 #include "../Interface/Text.h"
 #include "../Interface/ComboBox.h"
@@ -61,8 +65,10 @@ namespace OpenXcom
  * Initializes all the elements in the New Battle window.
  * @param game Pointer to the core game.
  */
-NewBattleState::NewBattleState() : _craft(0)
+NewBattleState::NewBattleState() : _craft(0), _pointBuy(false), _pointBuyBudget(0)
 {
+	_pointBuyBudget = _game->getMod()->getPointBuy()->getDefaultBudget();
+
 	// Create objects
 	_window = new Window(this, 320, 200, 0, 0, POPUP_BOTH);
 	_txtTitle = new Text(320, 17, 0, 9);
@@ -476,6 +482,71 @@ void NewBattleState::btnOkClick(Action *)
 		return;
 	}
 
+	// two players each assemble an army from a points budget, except in base
+	// defense, where X-COM fights with the whole base
+	_pointBuy = _btnHotseat->getPressed() &&
+		_missionTypes[_cbxMission->getSelected()] != "STR_BASE_DEFENSE" &&
+		!_game->getMod()->getPointBuy()->getBudgets().empty();
+	if (_pointBuy)
+	{
+		_game->pushState(new ArmyBuilderState(this, 0));
+		return;
+	}
+	startBattle();
+}
+
+/**
+ * Gets how many soldiers fit in the selected craft.
+ * @return Soldier capacity.
+ */
+int NewBattleState::getMaxSoldiers() const
+{
+	return _craft ? _craft->getRules()->getSoldiers() : 0;
+}
+
+/**
+ * Replaces the soldiers and craft equipment with what the X-COM player bought:
+ * the recruits with the stats trained on their cards and their armor,
+ * and the equipment loaded onto the craft.
+ */
+void NewBattleState::applyXcomArmy()
+{
+	Mod *mod = _game->getMod();
+	Base *base = _craft->getBase();
+	PointBuyArmy &army = _armies[0];
+
+	for (std::vector<Soldier*>::iterator i = base->getSoldiers()->begin(); i != base->getSoldiers()->end(); ++i) delete (*i);
+	base->getSoldiers()->clear();
+	for (std::vector<Vehicle*>::iterator i = _craft->getVehicles()->begin(); i != _craft->getVehicles()->end(); ++i) delete (*i);
+	_craft->getVehicles()->clear();
+	_craft->getItems()->getContents()->clear();
+
+	for (std::vector<PointBuySoldier>::iterator i = army.soldiers.begin(); i != army.soldiers.end(); ++i)
+	{
+		Soldier *soldier = i->soldier;
+		*soldier->getCurrentStats() += i->added;
+		if (!i->armor.empty())
+		{
+			Armor *armor = mod->getArmor(i->armor);
+			if (armor) soldier->setArmor(armor);
+		}
+		soldier->setCraft(_craft);
+		base->getSoldiers()->push_back(soldier);
+	}
+	// the base owns the soldiers now
+	army.releaseSoldiers();
+
+	for (std::vector<std::pair<std::string, int> >::const_iterator i = army.items.begin(); i != army.items.end(); ++i)
+	{
+		_craft->getItems()->addItem(i->first, i->second);
+	}
+}
+
+/**
+ * Generates the battle from the selected options and starts it.
+ */
+void NewBattleState::startBattle()
+{
 	SavedBattleGame *bgame = new SavedBattleGame();
 	_game->getSavedGame()->setBattleGame(bgame);
 	bgame->setMissionType(_missionTypes[_cbxMission->getSelected()]);
@@ -538,8 +609,16 @@ void NewBattleState::btnOkClick(Action *)
 
 	if (_craft)
 	{
+		if (_pointBuy)
+		{
+			applyXcomArmy();
+		}
 		_craft->setSpeed(0);
 		bgen.setCraft(_craft);
+	}
+	if (_pointBuy)
+	{
+		bgen.setPointBuyAliens(_armies[1].aliens);
 	}
 
 	_game->getSavedGame()->setDifficulty((GameDifficulty)_cbxDifficulty->getSelected());

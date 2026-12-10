@@ -18,6 +18,7 @@
  * along with OpenXcom.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "../Engine/State.h"
+#include "ArmyBuilderState.h"
 #include <vector>
 #include <string>
 
@@ -51,6 +52,11 @@ private:
 	ToggleTextButton *_btnHotseat;
 	std::vector<std::string> _missionTypes, _terrainTypes, _alienRaces, _crafts;
 	Craft *_craft;
+	bool _pointBuy;
+	int _pointBuyBudget;
+	PointBuyArmy _armies[2];
+	/// Replaces the soldiers and equipment with what the X-COM player bought.
+	void applyXcomArmy();
 public:
 	/// Creates the New Battle state.
 	NewBattleState();
@@ -66,6 +72,16 @@ public:
 	void initSave();
 	/// Handler for clicking the OK button.
 	void btnOkClick(Action *action);
+	/// Generates the battle and starts it.
+	void startBattle();
+	/// Gets the index of the point-buy budget.
+	int getPointBuyBudget() const { return _pointBuyBudget; }
+	/// Sets the index of the point-buy budget.
+	void setPointBuyBudget(int budget) { _pointBuyBudget = budget; }
+	/// Gets what a player bought (0 = X-COM, 1 = aliens).
+	PointBuyArmy &getArmy(int side) { return _armies[side]; }
+	/// Gets how many soldiers fit in the selected craft.
+	int getMaxSoldiers() const;
 	/// Handler for clicking the Cancel button.
 	void btnCancelClick(Action *action);
 	/// Handler for clicking the Randomize button.

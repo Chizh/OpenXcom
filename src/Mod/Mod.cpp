@@ -89,6 +89,7 @@
 #include "StatString.h"
 #include "RuleGlobe.h"
 #include "RuleVideo.h"
+#include "RulePointBuy.h"
 #include "RuleConverter.h"
 
 #define ARRAYLEN(x) (sizeof(x) / sizeof(x[0]))
@@ -207,6 +208,7 @@ Mod::Mod() : _costEngineer(0), _costScientist(0), _timePersonnel(0), _initialFun
 	_muteMusic = new Music();
 	_muteSound = new Sound();
 	_globe = new RuleGlobe();
+	_pointBuy = new RulePointBuy();
 	_converter = new RuleConverter();
 	_statAdjustment[0].aimAndArmorMultiplier = 0.5;
 	_statAdjustment[0].growthMultiplier = 0;
@@ -225,6 +227,7 @@ Mod::~Mod()
 	delete _muteMusic;
 	delete _muteSound;
 	delete _globe;
+	delete _pointBuy;
 	delete _converter;
 	for (std::map<std::string, Font*>::iterator i = _fonts.begin(); i != _fonts.end(); ++i)
 	{
@@ -1404,6 +1407,10 @@ void Mod::loadFile(const std::string &filename)
 		}
 	}
 	_alienItemLevels = doc["alienItemLevels"].as< std::vector< std::vector<int> > >(_alienItemLevels);
+	if (doc["pointBuy"])
+	{
+		_pointBuy->load(doc["pointBuy"]);
+	}
 	for (YAML::const_iterator i = doc["MCDPatches"].begin(); i != doc["MCDPatches"].end(); ++i)
 	{
 		std::string type = (*i)["type"].as<std::string>();
@@ -2284,6 +2291,15 @@ const RuleAlienMission *Mod::getRandomMission(MissionObjective objective, size_t
 const std::vector<std::string> &Mod::getAlienMissionList() const
 {
 	return _alienMissionsIndex;
+}
+
+/**
+ * Gets the prices for the two-player point-buy battle.
+ * @return Pointer to the point-buy rules.
+ */
+const RulePointBuy *Mod::getPointBuy() const
+{
+	return _pointBuy;
 }
 
 /**

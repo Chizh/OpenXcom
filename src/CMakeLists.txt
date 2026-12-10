@@ -211,6 +211,11 @@ set ( menu_src
   Menu/ListSaveState.cpp
   Menu/LoadGameState.cpp
   Menu/MainMenuState.cpp
+  Menu/ArmyBuilderState.cpp
+  Menu/PointBuyAlienState.cpp
+  Menu/PointBuyForceState.cpp
+  Menu/PointBuySoldierState.cpp
+  Menu/PointBuySquadState.cpp
   Menu/NewBattleState.cpp
   Menu/NewGameState.cpp
   Menu/OptionsAdvancedState.cpp
@@ -267,6 +272,7 @@ set ( mod_src
   Mod/RuleManufacture.cpp
   Mod/RuleMissionScript.cpp
   Mod/RuleMusic.cpp
+  Mod/RulePointBuy.cpp
   Mod/RuleRegion.cpp
   Mod/RuleResearch.cpp
   Mod/RuleSoldier.cpp

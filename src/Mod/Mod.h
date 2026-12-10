@@ -77,6 +77,7 @@ class SoundDefinition;
 class MapScript;
 class ModInfo;
 class RuleVideo;
+class RulePointBuy;
 class RuleMusic;
 class RuleMissionScript;
 struct StatAdjustment;
@@ -149,6 +150,7 @@ private:
 	std::vector<StatString*> _statStrings;
 	std::map<std::string, RuleMusic *> _musicDefs;
 	RuleGlobe *_globe;
+	RulePointBuy *_pointBuy;
 	RuleConverter *_converter;
 	int _costEngineer, _costScientist, _timePersonnel, _initialFunding, _turnAIUseGrenade, _turnAIUseBlaster, _defeatScore, _defeatFunds;
 	bool _difficultyDemigod;
@@ -418,6 +420,8 @@ public:
 	RuleInterface *getInterface(const std::string &id, bool error = true) const;
 	/// Gets the ruleset for the globe.
 	RuleGlobe *getGlobe() const;
+	/// Gets the prices for the two-player point-buy battle.
+	const RulePointBuy *getPointBuy() const;
 	/// Gets the ruleset for the converter.
 	RuleConverter *getConverter() const;
 	/// Gets the list of selective files for insertion into our cat files.

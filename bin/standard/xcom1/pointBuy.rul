@@ -1,0 +1,103 @@
+# Prices for the two-player "New Battle" mode, where each player
+# assembles an army from a points budget.
+#
+# Price lists are sequences of "- TYPE: cost". A mod can change one price
+# by listing the type again, or take a type off sale with a negative cost.
+pointBuy:
+  budgets: [500, 750, 1000, 1500, 2000, 3000, 5000]
+  defaultBudget: 2 # index into budgets: 1000 points
+  maxAliens: 30
+  # Every soldier is bought as a fresh recruit and trained one stat point
+  # at a time on his own card in the Squad screen. Bravery goes up in steps of 10.
+  soldierCost: 40
+  statCosts: {tu: 2, stamina: 1, health: 3, bravery: 1, reactions: 2, firing: 2, throwing: 1, strength: 2, melee: 1, psiStrength: 3, psiSkill: 2}
+  # Armor is picked for each soldier on his card.
+  armors:
+    - STR_PERSONAL_ARMOR_UC: 25
+    - STR_POWER_SUIT_UC: 60
+    - STR_FLYING_SUIT_UC: 80
+  xcomItems:
+    - STR_PISTOL: 6
+    - STR_PISTOL_CLIP: 1
+    - STR_RIFLE: 10
+    - STR_RIFLE_CLIP: 2
+    - STR_HEAVY_CANNON: 18
+    - STR_HC_AP_AMMO: 3
+    - STR_HC_HE_AMMO: 4
+    - STR_HC_I_AMMO: 4
+    - STR_AUTO_CANNON: 22
+    - STR_AC_AP_AMMO: 3
+    - STR_AC_HE_AMMO: 4
+    - STR_AC_I_AMMO: 4
+    - STR_ROCKET_LAUNCHER: 20
+    - STR_SMALL_ROCKET: 4
+    - STR_LARGE_ROCKET: 6
+    - STR_INCENDIARY_ROCKET: 6
+    - STR_LASER_PISTOL: 20
+    - STR_LASER_RIFLE: 30
+    - STR_HEAVY_LASER: 40
+    - STR_PLASMA_PISTOL: 30
+    - STR_PLASMA_PISTOL_CLIP: 3
+    - STR_PLASMA_RIFLE: 45
+    - STR_PLASMA_RIFLE_CLIP: 4
+    - STR_HEAVY_PLASMA: 60
+    - STR_HEAVY_PLASMA_CLIP: 6
+    - STR_SMALL_LAUNCHER: 25
+    - STR_STUN_BOMB: 5
+    - STR_BLASTER_LAUNCHER: 70
+    - STR_BLASTER_BOMB: 15
+    - STR_GRENADE: 4
+    - STR_SMOKE_GRENADE: 2
+    - STR_PROXIMITY_GRENADE: 6
+    - STR_HIGH_EXPLOSIVE: 10
+    - STR_ALIEN_GRENADE: 8
+    - STR_STUN_ROD: 8
+    - STR_ELECTRO_FLARE: 1
+    - STR_MEDI_KIT: 8
+    - STR_MOTION_SCANNER: 5
+    - STR_MIND_PROBE: 15
+    - STR_PSI_AMP: 80
+  alienUnits:
+    - STR_SECTOID_SOLDIER: 30
+    - STR_SECTOID_NAVIGATOR: 35
+    - STR_SECTOID_ENGINEER: 35
+    - STR_SECTOID_MEDIC: 35
+    - STR_SECTOID_LEADER: 55
+    - STR_SECTOID_COMMANDER: 75
+    - STR_FLOATER_SOLDIER: 35
+    - STR_FLOATER_NAVIGATOR: 40
+    - STR_FLOATER_ENGINEER: 40
+    - STR_FLOATER_MEDIC: 40
+    - STR_FLOATER_LEADER: 55
+    - STR_FLOATER_COMMANDER: 75
+    - STR_SNAKEMAN_SOLDIER: 45
+    - STR_SNAKEMAN_NAVIGATOR: 50
+    - STR_SNAKEMAN_ENGINEER: 50
+    - STR_SNAKEMAN_LEADER: 65
+    - STR_SNAKEMAN_COMMANDER: 85
+    - STR_MUTON_SOLDIER: 60
+    - STR_MUTON_NAVIGATOR: 65
+    - STR_MUTON_ENGINEER: 65
+    - STR_ETHEREAL_SOLDIER: 80
+    - STR_ETHEREAL_LEADER: 110
+    - STR_ETHEREAL_COMMANDER: 140
+    - STR_SILACOID_TERRORIST: 45
+    - STR_REAPER_TERRORIST: 70
+    - STR_CELATID_TERRORIST: 70
+    - STR_CHRYSSALID_TERRORIST: 90
+    - STR_CYBERDISC_TERRORIST: 110
+    - STR_SECTOPOD_TERRORIST: 160
+  # Handed out automatically: the best weapons go to the highest ranks,
+  # each weapon gets matching ammo, the rest is spread around.
+  alienItems:
+    - STR_PLASMA_PISTOL: 30
+    - STR_PLASMA_PISTOL_CLIP: 3
+    - STR_PLASMA_RIFLE: 45
+    - STR_PLASMA_RIFLE_CLIP: 4
+    - STR_HEAVY_PLASMA: 60
+    - STR_HEAVY_PLASMA_CLIP: 6
+    - STR_SMALL_LAUNCHER: 25
+    - STR_STUN_BOMB: 5
+    - STR_BLASTER_LAUNCHER: 70
+    - STR_BLASTER_BOMB: 15
+    - STR_ALIEN_GRENADE: 8

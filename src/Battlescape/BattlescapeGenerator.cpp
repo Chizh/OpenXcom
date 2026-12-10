@@ -45,6 +45,7 @@
 #include "../Engine/RNG.h"
 #include "../Engine/Exception.h"
 #include "../Engine/Logger.h"
+#include <algorithm>
 #include "../Mod/MapBlock.h"
 #include "../Mod/MapDataSet.h"
 #include "../Mod/RuleUfo.h"
@@ -57,6 +58,7 @@
 #include "../Mod/Unit.h"
 #include "../Mod/AlienRace.h"
 #include "../Mod/AlienDeployment.h"
+#include "../Mod/RulePointBuy.h"
 #include "../Mod/RuleBaseFacility.h"
 #include "../Mod/Texture.h"
 
@@ -1044,6 +1046,12 @@ bool BattlescapeGenerator::canPlaceXCOMUnit(Tile *tile)
  */
 void BattlescapeGenerator::deployAliens(AlienDeployment *deployment)
 {
+	if (!_pointBuyAliens.empty())
+	{
+		deployPointBuyAliens();
+		return;
+	}
+
 	// race defined by deployment if there is one.
 	if (!deployment->getRace().empty() && _game->getSavedGame()->getMonthsPassed() > -1)
 	{
@@ -1167,6 +1175,142 @@ void BattlescapeGenerator::deployAliens(AlienDeployment *deployment)
 }
 
 
+
+/**
+ * Replaces the generated alien force with the one an alien player
+ * bought in a point-buy battle.
+ * @param aliens The aliens with their gear.
+ */
+void BattlescapeGenerator::setPointBuyAliens(const std::vector<PointBuyAlien> &aliens)
+{
+	_pointBuyAliens = aliens;
+}
+
+namespace
+{
+
+/// An alien bought by the alien player, with the rank used to pick its spawn point.
+struct BoughtAlien
+{
+	const PointBuyAlien *bought;
+	Unit *rule;
+	int rank;
+	bool operator<(const BoughtAlien &other) const { return rank < other.rank; }
+};
+
+}
+
+/**
+ * Places the aliens bought by the alien player, each with
+ * the weapon and gear picked for it on its card.
+ */
+void BattlescapeGenerator::deployPointBuyAliens()
+{
+	Mod *mod = _game->getMod();
+
+	std::vector<BoughtAlien> bought;
+	for (std::vector<PointBuyAlien>::const_iterator i = _pointBuyAliens.begin(); i != _pointBuyAliens.end(); ++i)
+	{
+		Unit *rule = mod->getUnit(i->type);
+		if (!rule) continue;
+		// the rank is the unit's place in an alien race, as in a normal mission
+		int rank = 5;
+		bool found = false;
+		const std::vector<std::string> &races = mod->getAlienRacesList();
+		for (std::vector<std::string>::const_iterator r = races.begin(); r != races.end() && !found; ++r)
+		{
+			AlienRace *race = mod->getAlienRace(*r);
+			for (int m = 0; m < 8 && !found; ++m)
+			{
+				if (race->getMember(m) == i->type)
+				{
+					rank = m;
+					found = true;
+				}
+			}
+		}
+		BoughtAlien alien = { &(*i), rule, rank };
+		bought.push_back(alien);
+	}
+	std::stable_sort(bought.begin(), bought.end());
+
+	for (std::vector<BoughtAlien>::iterator i = bought.begin(); i != bought.end(); ++i)
+	{
+		Unit *rule = i->rule;
+		BattleUnit *unit = addAlien(rule, i->rank, false);
+		if (!unit)
+		{
+			Log(LOG_WARNING) << "Point buy: no room on the map for " << rule->getType();
+			continue;
+		}
+		if (!rule->getBuiltInWeapons().empty())
+		{
+			const std::vector<std::string> &builtIn = rule->getBuiltInWeapons().back();
+			for (std::vector<std::string>::const_iterator j = builtIn.begin(); j != builtIn.end(); ++j)
+			{
+				RuleItem *ruleItem = mod->getItem(*j);
+				if (ruleItem)
+				{
+					BattleItem *item = new BattleItem(ruleItem, _save->getCurrentItemId());
+					if (!addItem(item, unit))
+					{
+						delete item;
+					}
+				}
+			}
+		}
+		if (rule->isLivingWeapon())
+		{
+			std::string terroristWeapon = rule->getRace().substr(4) + "_WEAPON";
+			RuleItem *ruleItem = mod->getItem(terroristWeapon);
+			if (ruleItem)
+			{
+				BattleItem *item = new BattleItem(ruleItem, _save->getCurrentItemId());
+				if (!addItem(item, unit))
+				{
+					delete item;
+				}
+				else
+				{
+					unit->setTurretType(item->getRules()->getTurretType());
+				}
+			}
+			continue;
+		}
+
+		// weapons first, the dearest one in the hand, so the clips that follow load them
+		const RulePointBuy *prices = mod->getPointBuy();
+		std::vector<std::pair<int, std::string> > weapons;
+		std::vector<std::string> gear;
+		for (PointBuyPrices::const_iterator j = i->bought->gear.begin(); j != i->bought->gear.end(); ++j)
+		{
+			RuleItem *ruleItem = mod->getItem(j->first);
+			if (!ruleItem) continue;
+			bool weapon = ruleItem->getBattleType() == BT_FIREARM || ruleItem->getBattleType() == BT_MELEE;
+			for (int n = 0; n < j->second; ++n)
+			{
+				if (weapon) weapons.push_back(std::make_pair(-prices->getAlienItemCost(j->first), j->first));
+				else gear.push_back(j->first);
+			}
+		}
+		std::stable_sort(weapons.begin(), weapons.end());
+		for (size_t w = weapons.size(); w-- > 0;)
+		{
+			gear.insert(gear.begin(), weapons[w].second);
+		}
+		for (std::vector<std::string>::const_iterator j = gear.begin(); j != gear.end(); ++j)
+		{
+			RuleItem *ruleItem = mod->getItem(*j);
+			if (!ruleItem) continue;
+			BattleItem *item = new BattleItem(ruleItem, _save->getCurrentItemId());
+			if (!addItem(item, unit))
+			{
+				Log(LOG_WARNING) << "Point buy: no room in the inventory of " << rule->getType() << " for " << *j;
+				delete item;
+			}
+		}
+	}
+}
 
 /**
  * Adds an alien to the game and places him on a free spawnpoint.

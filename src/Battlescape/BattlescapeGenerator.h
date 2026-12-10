@@ -18,6 +18,7 @@
  * along with OpenXcom.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include <vector>
+#include "../Mod/RulePointBuy.h"
 #include "../Mod/RuleTerrain.h"
 #include "../Mod/MapScript.h"
 
@@ -66,6 +67,9 @@ private:
 	Tile *_craftInventoryTile;
 	std::string _alienRace;
 	int _alienItemLevel;
+	std::vector<PointBuyAlien> _pointBuyAliens;
+	/// Deploys the aliens bought by the alien player of a point-buy battle.
+	void deployPointBuyAliens();
 	bool _allowAutoLoadout, _baseInventory, _generateFuel, _craftDeployed;
 	int _craftZ;
 	SDL_Rect _craftPos;
@@ -153,6 +157,8 @@ public:
 	void setAlienRace(const std::string &alienRace);
 	/// Sets the alien item level.
 	void setAlienItemlevel(int alienItemLevel);
+	/// Replaces the generated alien force with the units and items an alien player bought.
+	void setPointBuyAliens(const std::vector<PointBuyAlien> &aliens);
 	/// Sets the XCom base.
 	void setBase(Base *base);
 	/// Sets the mission site.
