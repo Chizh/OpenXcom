@@ -217,6 +217,7 @@ set ( menu_src
   Menu/NetSession.cpp
   Menu/NetWaitState.cpp
   Menu/PointBuyAlienState.cpp
+  Menu/PointBuyAuto.cpp
   Menu/PointBuyForceState.cpp
   Menu/PointBuySoldierState.cpp
   Menu/PointBuySquadState.cpp

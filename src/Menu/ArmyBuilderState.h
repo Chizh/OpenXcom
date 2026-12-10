@@ -86,7 +86,7 @@ private:
 	Window *_window;
 	Text *_txtTitle, *_txtBudget, *_txtPoints, *_txtUnits, *_txtItem, *_txtCost, *_txtQuantity;
 	ComboBox *_cbxBudget;
-	TextButton *_btnOk, *_btnSquad, *_btnCancel;
+	TextButton *_btnOk, *_btnAuto, *_btnSquad, *_btnCancel;
 	TextList *_lstItems;
 	std::vector<Row> _rows;
 	/// Gets the number of units bought so far.
@@ -120,6 +120,8 @@ public:
 	void updateTotals();
 	/// Handler for clicking the OK button.
 	void btnOkClick(Action *action);
+	/// Handler for clicking the Auto button.
+	void btnAutoClick(Action *action);
 	/// Handler for clicking the Squad button.
 	void btnSquadClick(Action *action);
 	/// Handler for clicking the Cancel button.

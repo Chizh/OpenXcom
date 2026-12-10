@@ -23,6 +23,7 @@
 #include "PointBuyForceState.h"
 #include "NetSession.h"
 #include "NetWaitState.h"
+#include "PointBuyAuto.h"
 #include "../Engine/Game.h"
 #include "../Engine/Action.h"
 #include "../Engine/LocalizedText.h"
@@ -74,9 +75,10 @@ ArmyBuilderState::ArmyBuilderState(NewBattleState *parent, int side) : _parent(p
 	_txtCost = new Text(55, 9, 160, 44);
 	_txtQuantity = new Text(60, 9, 256, 44);
 	_lstItems = new TextList(287, 120, 8, 54);
-	_btnOk = new TextButton(98, 16, 8, 176);
-	_btnSquad = new TextButton(98, 16, 111, 176);
-	_btnCancel = new TextButton(98, 16, 214, 176);
+	_btnOk = new TextButton(74, 16, 8, 176);
+	_btnAuto = new TextButton(74, 16, 84, 176);
+	_btnSquad = new TextButton(74, 16, 160, 176);
+	_btnCancel = new TextButton(74, 16, 236, 176);
 
 	// Set palette
 	setInterface("buyMenu");
@@ -91,6 +93,7 @@ ArmyBuilderState::ArmyBuilderState(NewBattleState *parent, int side) : _parent(p
 	add(_txtQuantity, "text", "buyMenu");
 	add(_lstItems, "list", "buyMenu");
 	add(_btnOk, "button", "buyMenu");
+	add(_btnAuto, "button", "buyMenu");
 	add(_btnSquad, "button", "buyMenu");
 	add(_btnCancel, "button", "buyMenu");
 	add(_cbxBudget, "text", "buyMenu");
@@ -132,6 +135,9 @@ ArmyBuilderState::ArmyBuilderState(NewBattleState *parent, int side) : _parent(p
 	_btnOk->setText(tr("STR_OK"));
 	_btnOk->onMouseClick((ActionHandler)&ArmyBuilderState::btnOkClick);
 	_btnOk->onKeyboardPress((ActionHandler)&ArmyBuilderState::btnOkClick, Options::keyOk);
+
+	_btnAuto->setText(tr("STR_POINT_BUY_AUTO"));
+	_btnAuto->onMouseClick((ActionHandler)&ArmyBuilderState::btnAutoClick);
 
 	_btnSquad->setText(tr(_side == 0 ? "STR_POINT_BUY_SQUAD" : "STR_POINT_BUY_FORCE"));
 	_btnSquad->onMouseClick((ActionHandler)&ArmyBuilderState::btnSquadClick);
@@ -477,6 +483,31 @@ void ArmyBuilderState::btnOkClick(Action *)
 	{
 		parent->startBattle();
 	}
+}
+
+/**
+ * Replaces everything bought with the strongest army the budget buys.
+ * @param action Pointer to an action.
+ */
+void ArmyBuilderState::btnAutoClick(Action *)
+{
+	clearAll();
+	PointBuyArmy &army = getArmy();
+	if (_side == 0)
+	{
+		std::map<std::string, int> items;
+		PointBuyAuto::buildXcom(_game, _budget, _maxUnits, army.soldiers, items);
+		for (size_t i = 0; i < _rows.size(); ++i)
+		{
+			if (_rows[i].kind == ROW_ITEM && items.count(_rows[i].type)) setQuantity(i, items[_rows[i].type]);
+		}
+	}
+	else
+	{
+		PointBuyAuto::buildAliens(_game->getMod(), _budget, _maxUnits, army.aliens);
+	}
+	refreshUnitRows();
+	updateTotals();
 }
 
 /**

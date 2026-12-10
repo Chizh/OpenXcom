@@ -81,12 +81,14 @@ pointBuy:
     - STR_ETHEREAL_SOLDIER: 80
     - STR_ETHEREAL_LEADER: 110
     - STR_ETHEREAL_COMMANDER: 140
-    - STR_SILACOID_TERRORIST: 45
-    - STR_REAPER_TERRORIST: 70
-    - STR_CELATID_TERRORIST: 70
-    - STR_CHRYSSALID_TERRORIST: 90
-    - STR_CYBERDISC_TERRORIST: 110
-    - STR_SECTOPOD_TERRORIST: 160
+    # Terror units fight with built-in weapons that never run dry, so they
+    # cost about as much per unit of strength as a muton with heavy plasma.
+    - STR_SILACOID_TERRORIST: 90
+    - STR_REAPER_TERRORIST: 85
+    - STR_CELATID_TERRORIST: 150
+    - STR_CHRYSSALID_TERRORIST: 95
+    - STR_CYBERDISC_TERRORIST: 175
+    - STR_SECTOPOD_TERRORIST: 235
   # Handed out automatically: the best weapons go to the highest ranks,
   # each weapon gets matching ammo, the rest is spread around.
   alienItems:
